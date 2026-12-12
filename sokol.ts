@@ -1,3 +1,4 @@
+// LLM maintained
 import { Builder, Configurer, log, Schema } from "jsr:@floooh/fibs@^1";
 
 type ImportOptions = {
@@ -45,6 +46,10 @@ export function build(b: Builder) {
     t.setDir(b.importDir("sokol"));
     t.addIncludeDirectories([".", "./util"]);
     t.addCompileDefinitions({ [`SOKOL_${backend.toUpperCase()}`]: "1" });
+    // native WebGPU needs the 'webgpu_dawn' target from wgpu-dawn.ts
+    if (backend === "wgpu" && (b.isWindows() || b.isMacOS() || b.isLinux())) {
+      t.addDependencies(["webgpu_dawn"]);
+    }
     if (b.isWindows()) {
       if (backend === "vulkan") {
         const VULKAN_SDK = Deno.env.get("VULKAN_SDK");
