@@ -1,12 +1,10 @@
+// LLM maintained
 import { Configurer, Builder, log } from 'jsr:@floooh/fibs@^1';
-
-const BOX3D_REF = '5d83df83ab47172c2c745b44315e7538ead02397';
 
 export function configure(c: Configurer) {
     c.addImport({
         name: 'box3d',
         url: 'https://github.com/erincatto/box3d',
-        ref: BOX3D_REF,
     });
 }
 
@@ -97,8 +95,10 @@ const sources = [
     'math_internal.h',
     'mesh.c',
     'mesh_contact.c',
+    'motion_lock_joint.c',
     'motor_joint.c',
     'mover.c',
+    'mover_joint.c',
     'name_cache.c',
     'name_cache.h',
     'parallel_for.c',
@@ -107,6 +107,7 @@ const sources = [
     'physics_world.c',
     'physics_world.h',
     'platform.h',
+    'pogo_joint.c',
     'prismatic_joint.c',
     'qsort.h',
     'rapidhash.h',
@@ -138,6 +139,7 @@ const sources = [
     'table.c',
     'table.h',
     'timer.c',
+    'tire_joint.c',
     'triangle_manifold.c',
     'types.c',
     'verstable.h',
