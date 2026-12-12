@@ -7,6 +7,7 @@
  * - interface target 'webgpu_dawn' with the include path for <webgpu/webgpu.h>
  *   and the Dawn shared library (the build mode matches the active config)
  * - on Windows, a cmake step copies webgpu_dawn.dll into the dist directory
+ *   when a target which uses 'webgpu_dawn' is built
  *
  * The target is only defined on Windows, macOS and Linux. For Emscripten,
  * use the emdawnwebgpu port instead.
@@ -55,14 +56,19 @@ function cmakeMode(config: Config): Mode {
     return config.buildMode === 'debug' ? 'Debug' : 'Release';
 }
 
-// Windows needs webgpu_dawn.dll next to the executable
+// Windows needs webgpu_dawn.dll next to the executable. The copy is a dependency
+// of the interface target, so it only runs when a target which uses Dawn is built.
 function copyDllCmakeCode(project: Project, config: Config): string {
     if (config.platform !== 'windows' || project.findTarget(TARGET_NAME) === undefined) {
         return '';
     }
     const mode = cmakeMode(config);
     const dll = `${dawnBuildDir(dawnSdkDir(project.sdkDir()), mode)}/${mode}/webgpu_dawn.dll`;
-    return `add_custom_target(webgpu_dawn_copy_dll ALL COMMAND \${CMAKE_COMMAND} -E copy_if_different "${dll}" "${project.distDir(config.name)}")\n`;
+    return [
+        `add_custom_target(webgpu_dawn_copy_dll COMMAND \${CMAKE_COMMAND} -E copy_if_different "${dll}" "${project.distDir(config.name)}")`,
+        `add_dependencies(${TARGET_NAME} webgpu_dawn_copy_dll)`,
+        '',
+    ].join('\n');
 }
 
 function cmdHelp() {
